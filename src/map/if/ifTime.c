@@ -98,6 +98,13 @@ float If_CutDelay( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut )
     float * pLutDelays;
     int i, Shift, Pin2PinDelay;//, iLeaf;
     Delay = -IF_FLOAT_LARGE;
+    if ( p->pPars->pFuncEdgeDelay )
+    {
+        assert( !p->pPars->fLiftLeaves && !p->pPars->pLutLib && !pCut->fUser && !pCut->fAndCut );
+        If_CutForEachLeaf( p, pCut, pLeaf, i )
+            Delay = IF_MAX( Delay, If_ObjArrTime(pLeaf) + p->pPars->pFuncEdgeDelay(p, pLeaf, pObj) );
+        return Delay;
+    }
     if ( pCut->fAndCut )
     {
         If_CutForEachLeaf( p, pCut, pLeaf, i )
@@ -184,6 +191,13 @@ void If_CutPropagateRequired( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut, fl
     float Required;
     int i, Pin2PinDelay;//, iLeaf;
     assert( !p->pPars->fLiftLeaves );
+    if ( p->pPars->pFuncEdgeDelay )
+    {
+        assert( !p->pPars->pLutLib && !pCut->fUser && !pCut->fAndCut );
+        If_CutForEachLeaf( p, pCut, pLeaf, i )
+            pLeaf->Required = IF_MIN( pLeaf->Required, ObjRequired - p->pPars->pFuncEdgeDelay(p, pLeaf, pObj) );
+        return;
+    }
     // compute the pins
     if ( pCut->fAndCut )
     {
