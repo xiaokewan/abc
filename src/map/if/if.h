@@ -115,6 +115,7 @@ struct If_Par_t_
     int                nAndArea;      // area of AND-gate in LUT library units
     int                nLutDecSize;   // the LUT size for decomposition
     int                fPreprocess;   // preprossing
+    int                nPreprocessPasses; // diagnostic prefix: 0=legacy (3), otherwise 1..3
     int                fArea;         // area-oriented mapping
     int                fFancy;        // a fancy feature
     int                fExpRed;       // expand/reduce of the best cuts
